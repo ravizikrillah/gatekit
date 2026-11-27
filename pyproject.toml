@@ -20,6 +20,9 @@ dev = ["pytest>=8.0"]
 [project.scripts]
 gatekit = "gatekit.cli:main"
 
+[tool.hatch.metadata]
+allow-direct-references = true
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/gatekit"]
 
