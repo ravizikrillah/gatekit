@@ -1,6 +1,6 @@
 # GateKit
 
-**Unified Deterministic AI Agent Triad Orchestrator (`ScopeGate` + `SagaGate` + `GroundGate` + `ReplayGate`).**
+**Unified Deterministic AI Agent Triad Orchestrator ([ScopeGate](https://github.com/ravizikrillah/scopegate) + [SagaGate](https://github.com/ravizikrillah/sagagate) + [GroundGate](https://github.com/ravizikrillah/groundgate) + [ReplayGate](https://github.com/ravizikrillah/replaygate)).**
 
 `GateKit` wires all three lifecycle gates and deterministic replay into one CLI and Python orchestrator:
 
