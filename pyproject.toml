@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gatekit"
+version = "0.1.0"
+description = "Unified Deterministic AI Agent Triad Orchestrator (ScopeGate + SagaGate + GroundGate + ReplayGate)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "scopegate @ git+https://github.com/ravizikrillah/scopegate.git",
+    "groundgate @ git+https://github.com/ravizikrillah/groundgate.git",
+    "replaygate @ git+https://github.com/ravizikrillah/replaygate.git",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+gatekit = "gatekit.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gatekit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
