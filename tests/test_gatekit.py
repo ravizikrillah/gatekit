@@ -18,6 +18,7 @@ def _init_git(tmp_path: Path) -> Path:
 
 def test_gatekit_full_triad_end_to_end(tmp_path: Path, capsys) -> None:
     repo = _init_git(tmp_path)
+    (repo / ".gitignore").write_text(".gatekit/\n.groundgate/\n.replaygate/\n.scopegate/\n", encoding="utf-8")
     src = repo / "src"
     src.mkdir()
     app = src / "app.py"
