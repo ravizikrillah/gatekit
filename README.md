@@ -1,10 +1,12 @@
 # GateKit
 
-**Unified Deterministic AI Agent Triad Orchestrator ([ScopeGate](https://github.com/ravizikrillah/scopegate) + [SagaGate](https://github.com/ravizikrillah/sagagate) + [GroundGate](https://github.com/ravizikrillah/groundgate) + [ReplayGate](https://github.com/ravizikrillah/replaygate)).**
+**Unified Deterministic AI Agent Triad Orchestrator ([SpecMesh](https://github.com/ravizikrillah/specmesh) + [ScopeGate](https://github.com/ravizikrillah/scopegate) + [SagaGate](https://github.com/ravizikrillah/sagagate) + [GroundGate](https://github.com/ravizikrillah/groundgate) + [ReplayGate](https://github.com/ravizikrillah/replaygate)).**
 
-`GateKit` wires all three lifecycle gates and deterministic replay into one CLI and Python orchestrator:
+`GateKit` wires all lifecycle gates and deterministic replay into one CLI and Python orchestrator:
 
 ```text
+[0. SpecMesh]   ──► Pre-development SA specification coherence gate (--require-spec)
+       │
 [1. ScopeGate]  ──► Enforce allowed paths, test integrity lock & blast radius
        │
 [2. SagaGate]   ──► Transactional MCP dry-run, Shadow Ledger & Outbox staging

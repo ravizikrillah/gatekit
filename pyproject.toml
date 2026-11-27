@@ -9,6 +9,7 @@ description = "Unified Deterministic AI Agent Triad Orchestrator (ScopeGate + Sa
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "specmesh @ git+https://github.com/ravizikrillah/specmesh.git",
     "scopegate @ git+https://github.com/ravizikrillah/scopegate.git",
     "groundgate @ git+https://github.com/ravizikrillah/groundgate.git",
     "replaygate @ git+https://github.com/ravizikrillah/replaygate.git",

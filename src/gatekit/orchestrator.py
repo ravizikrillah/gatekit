@@ -11,6 +11,7 @@ from typing import Any
 from groundgate import CompileResult, GroundGate
 from replaygate import ReliabilityReport, ReplayVCR
 from scopegate import ScopeContract, ScopeDecision, ScopeGate
+from specmesh import SpecMesh
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,7 @@ class GateKitConfig:
     max_files_changed: int = 10
     max_diff_lines: int = 400
     sagagate_contracts: str = "sagagate.yaml"
+    require_spec: bool = False
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), indent=2)
@@ -66,8 +68,32 @@ class GateKit:
         self.replay.init(reset=reset)
         return cfg_path
 
-    def preflight_file(self, path: str, added_lines: int = 0) -> ScopeDecision:
-        """Phase 1 (ScopeGate): Validate file write against scope and blast radius."""
+    def preflight_file(
+        self, path: str, added_lines: int = 0, require_spec: bool | None = None
+    ) -> ScopeDecision:
+        """Phase 0 (SpecMesh) + Phase 1 (ScopeGate): Validate spec coherence and file scope."""
+        enforce_spec = self.config.require_spec if require_spec is None else require_spec
+        if enforce_spec:
+            spec_report = SpecMesh(self.repo_root).check()
+            if not spec_report.passed:
+                decision = ScopeDecision(
+                    allowed=False,
+                    code="SPEC_COHERENCE_FAILED",
+                    target=path,
+                    reason=(
+                        f"SpecMesh Phase 0 gate failed with {spec_report.error_count} error(s); "
+                        "fix SA specifications before editing code."
+                    ),
+                    stats={"spec_errors": spec_report.error_count},
+                )
+                self.replay.record(
+                    tool="specmesh.check",
+                    args={"path": path},
+                    result=decision.to_dict(),
+                    exit_code=2,
+                )
+                return decision
+
         decision = self.scope.check_file_write(path, added_lines=added_lines)
         self.replay.record(
             tool="scopegate.check_file_write",

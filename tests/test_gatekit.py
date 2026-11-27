@@ -60,3 +60,24 @@ def test_gatekit_full_triad_end_to_end(tmp_path: Path, capsys) -> None:
     rep = json.loads(capsys.readouterr().out)
     assert rep["ground_checks"] == 1
     assert rep["ground_passes"] == 1
+
+
+def test_gatekit_phase0_require_spec_blocks_on_drift(tmp_path: Path, capsys) -> None:
+    repo = _init_git(tmp_path)
+    (repo / ".gitignore").write_text(".gatekit/\n.groundgate/\n.replaygate/\n.scopegate/\n.specmesh/\n", encoding="utf-8")
+    (repo / "flows").mkdir()
+    (repo / "contracts").mkdir()
+    (repo / "flows" / "flow.puml").write_text("@startuml\nA -> B : POST /v1/missing\n@enduml\n", encoding="utf-8")
+    (repo / "contracts" / "ifa.md").write_text("## POST /v1/existing\n", encoding="utf-8")
+
+    assert cli_main(["init", "--repo", str(repo), "--allow", "src/**", "--require-spec"]) == 0
+    capsys.readouterr()
+
+    # Blocked at Phase 0 because SpecMesh finds RULE-SEQ-01 error
+    assert cli_main(["preflight", "--repo", str(repo), "--path", "src/app.py"]) == 2
+    out = json.loads(capsys.readouterr().out)
+    assert out["code"] == "SPEC_COHERENCE_FAILED"
+
+    # Fix spec -> preflight passes
+    (repo / "contracts" / "ifa.md").write_text("## POST /v1/missing\n", encoding="utf-8")
+    assert cli_main(["preflight", "--repo", str(repo), "--path", "src/app.py"]) == 0

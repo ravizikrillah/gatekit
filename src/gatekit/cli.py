@@ -17,6 +17,7 @@ def _cmd_init(args: argparse.Namespace) -> int:
         protected_paths=args.protect or ["tests/**", ".github/**"],
         max_files_changed=args.max_files,
         max_diff_lines=args.max_diff,
+        require_spec=args.require_spec,
     )
     kit = GateKit(Path(args.repo), config=cfg)
     path = kit.init(reset=args.reset)
@@ -26,7 +27,11 @@ def _cmd_init(args: argparse.Namespace) -> int:
 
 def _cmd_preflight(args: argparse.Namespace) -> int:
     kit = GateKit(Path(args.repo))
-    decision = kit.preflight_file(args.path, added_lines=args.added_lines)
+    decision = kit.preflight_file(
+        args.path,
+        added_lines=args.added_lines,
+        require_spec=True if args.require_spec else None,
+    )
     print(json.dumps(decision.to_dict(), indent=2))
     return 0 if decision.allowed else 2
 
@@ -73,13 +78,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--protect", action="append", default=None)
     p_init.add_argument("--max-files", type=int, default=10)
     p_init.add_argument("--max-diff", type=int, default=400)
+    p_init.add_argument("--require-spec", action="store_true", help="Require SpecMesh Phase 0 pass before coding")
     p_init.add_argument("--reset", action="store_true")
     p_init.set_defaults(func=_cmd_init)
 
-    p_pre = sub.add_parser("preflight", help="Phase 1 ScopeGate file write check")
+    p_pre = sub.add_parser("preflight", help="Phase 0/1 SpecMesh + ScopeGate check")
     p_pre.add_argument("--repo", default=".")
     p_pre.add_argument("--path", required=True)
     p_pre.add_argument("--added-lines", type=int, default=0)
+    p_pre.add_argument("--require-spec", action="store_true", help="Enforce SpecMesh Phase 0 gate")
     p_pre.set_defaults(func=_cmd_preflight)
 
     p_run = sub.add_parser("run", help="Scope-check, execute, and record command")
